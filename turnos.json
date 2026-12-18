@@ -1,0 +1,19 @@
+[
+  {
+    "id": "61d30010fb",
+    "servicio": "Corte + Barba",
+    "precio": 20000,
+    "duracion": 60,
+    "barbero": "Thiago",
+    "fecha": "2026-12-19",
+    "hora": "12:00",
+    "ini": 720,
+    "fin": 780,
+    "nombre": "Esteban San martin",
+    "tel": "1151042005",
+    "sena": 10000,
+    "estado": "confirmado",
+    "origen": "web",
+    "creado": 1797565517300
+  }
+]

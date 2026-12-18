@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel de administración · ZENFE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="lg" id="login" hidden>
+  <form id="lf">
+    <div class="brand">ZENFE <small>Panel</small></div>
+    <p class="ay">Ingresá tu contraseña para administrar el sitio.</p>
+    <input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password" required>
+    <button class="b pri" type="submit">Entrar</button>
+    <div class="er" id="le"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">ZENFE <small>Panel de administración</small></div>
+    <div class="acts">
+      <span id="st">Conectado</span>
+      <a class="b" href="/" target="_blank" rel="noopener">Ver sitio</a>
+      <button class="b" id="out">Salir</button>
+    </div>
+  </header>
+  <div class="info">Los cambios se publican solos en el sitio, unos segundos después de editar.</div>
+  <div class="lay">
+    <aside><nav id="menu"></nav></aside>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

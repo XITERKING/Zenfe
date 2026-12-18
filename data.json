@@ -1,0 +1,137 @@
+{
+  "negocio": {
+    "nombre": "ZENFE",
+    "zona": "San Francisco Solano",
+    "whatsapp": "5491151042005",
+    "direccion": "Calle 837 N° 1944",
+    "direccionDetalle": "Calle 837 N° 1944 · San Francisco Solano, Buenos Aires",
+    "mapa": "Calle 837 1944, B1881 San Francisco Solano, Provincia de Buenos Aires",
+    "contacto": "Respondemos WhatsApp todos los días de 9 a 21 hs.",
+    "pie": "Barbería en San Francisco Solano. Turnos, prolijidad y buena onda.",
+    "alias": "Zenfe.studio"
+  },
+  "hero": {
+    "linea1": "Tu corte,",
+    "destacado": "bien hecho.",
+    "linea3": "Sin vueltas.",
+    "bajada": "Barbería en San Francisco Solano. Fades prolijos, barba a navaja y atención con turno, para que no pierdas el día esperando.",
+    "cta": "Pedir turno por WhatsApp",
+    "cta2": "Simular reserva"
+  },
+  "stats": [
+    {
+      "n": "+4.000",
+      "t": "cortes hechos"
+    },
+    {
+      "n": "4,9★",
+      "t": "en reseñas"
+    }
+  ],
+  "servicios": [
+    {
+      "nombre": "Corte + Barba",
+      "desc": "",
+      "precio": 20000,
+      "duracion": 60,
+      "destacado": false
+    },
+    {
+      "nombre": "Corte",
+      "desc": "",
+      "precio": 14000,
+      "duracion": 60,
+      "destacado": true
+    }
+  ],
+  "horarios": [
+    {
+      "dia": "Lunes",
+      "cerrado": false,
+      "abre": "10:00",
+      "cierra": "20:00"
+    },
+    {
+      "dia": "Martes",
+      "cerrado": false,
+      "abre": "10:00",
+      "cierra": "20:00"
+    },
+    {
+      "dia": "Miércoles",
+      "cerrado": false,
+      "abre": "10:00",
+      "cierra": "20:00"
+    },
+    {
+      "dia": "Jueves",
+      "cerrado": false,
+      "abre": "10:00",
+      "cierra": "20:00"
+    },
+    {
+      "dia": "Viernes",
+      "cerrado": false,
+      "abre": "10:00",
+      "cierra": "20:00"
+    },
+    {
+      "dia": "Sábado",
+      "cerrado": false,
+      "abre": "10:00",
+      "cierra": "19:00"
+    },
+    {
+      "dia": "Domingo",
+      "cerrado": true,
+      "abre": "10:00",
+      "cierra": "19:00"
+    }
+  ],
+  "galeria": [
+    {
+      "t": "Low Fade (degradado bajo)",
+      "c": "clasico",
+      "img": "/uploads/2631f808c346ca6b.jpg"
+    }
+  ],
+  "resenas": [
+    {
+      "q": "Llegué a horario y me atendieron a horario. El fade quedó impecable.",
+      "a": "Matías R. · Solano"
+    },
+    {
+      "q": "Me arreglaron la barba como hacía años no me la dejaban. Vuelvo todos los meses.",
+      "a": "Gonzalo P. · Quilmes"
+    },
+    {
+      "q": "Fui con mi hijo y los dos salimos chochos. Buen lugar, buena onda.",
+      "a": "Diego S. · Bernal"
+    }
+  ],
+  "redes": [
+    {
+      "n": "Instagram · @zenfe.studio",
+      "u": "https://www.instagram.com/zenfe.studio/"
+    }
+  ],
+  "turnos": {
+    "barberos": "Thiago",
+    "franjas": "10:00, 11:00, 12:00, 13:00, 15:00, 16:00, 17:00, 18:00, 19:00",
+    "senaPct": 50,
+    "cancelHoras": 12,
+    "avisoExtra": "",
+    "intervalo": 60,
+    "anticipacion": 120,
+    "holdHoras": 6
+  },
+  "tema": {
+    "acento": "#C89D54"
+  },
+  "categorias": [
+    {
+      "id": "clasico",
+      "n": "low fade"
+    }
+  ]
+}
