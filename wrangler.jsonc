@@ -1,0 +1,11 @@
+{
+  "name": "zenfe",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/fotos/*", "/admin"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "zenfe", "database_id": "fc050cf0-b395-4dcd-ae43-edce5b8f924d" }
+  ]
+}
