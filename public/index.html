@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zenfe Barbería | Cortes y barba, reservá tu turno</title>
+<meta name="description" content="Zenfe Barbería: cortes, barba y afeitado. Mirá precios y horarios y reservá tu turno por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,500;0,700;1,800;1,900&family=Bebas+Neue&family=Oswald:wght@500;600&family=Inter:wght@400;600;700;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><a class="marca" href="#inicio"><img src="fotos/logo.png" alt="Zenfe Studio" onerror="this.replaceWith(this.alt)"></a><nav><a href="#inicio">Inicio</a><a href="#barberia">Nosotros</a><a href="#servicios">Servicios</a><a href="#galeria">Galería</a><a href="#resenas">Reseñas</a><a href="#ubicacion">Contacto</a></nav><a class="btn chico" href="#turnos">Reservar turno</a></header>
+<div class="hero" id="inicio"><div>
+  <p class="pastilla">✦ Barbería premium · Reservá online</p>
+  <h1 class="logo"><img src="fotos/logo.png" alt="Zenfe Studio" onerror="this.replaceWith(this.alt)"></h1>
+  <p class="frase">Tu corte, bien hecho.<em>Sin vueltas.</em></p>
+  <p>Reservá tu turno en San Francisco Solano.</p>
+  <p class="estado" id="estado"></p>
+  <div class="botones"><a class="btn oferta" href="#turnos">✂ Reservar turno</a><a class="btn borde" href="#servicios">Ver servicios</a></div>
+  <p class="sellos"><span>✦ Reserva online</span><span>✂ Fade y barba a navaja</span><span><a id="wa2" target="_blank" rel="noopener">✆ WhatsApp</a></span></p>
+  <div class="datos"><p><b>+4.000</b>Cortes hechos</p><p><b>4,9★</b>En reseñas</p><p><b>24 h</b>Reservas online</p></div>
+</div></div>
+<div class="cinta" aria-hidden="true"><p id="cinta"></p></div>
+<section id="barberia" class="dos">
+  <div class="foto"><span>Foto del local</span><img src="fotos/local.jpg" alt="Interior de Zenfe Barbería" onerror="this.remove()"></div>
+  <div><p class="rotulo">La casa</p><h2>Sin apuro en la silla, sin vueltas con el turno.</h2><p>En Zenfe cada corte tiene su horario reservado. Llegás, te sentás y nos ocupamos: fade, tijera o barba a navaja, con la terminación que pediste.</p></div>
+</section>
+<section id="servicios">
+  <i class="s-rayas"></i>
+  <div class="s-col">
+    <p class="s-rotulo">Nuestros servicios</p>
+    <h2>Servicios y <em>precios</em></h2>
+    <p class="s-bajada">Calidad, estilo y atención profesional</p>
+    <ul id="lista"></ul>
+    <div class="s-pie">
+      <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M7 13.5h2M11 13.5h2M15 13.5h2M7 17h2M11 17h2M15 17h2"/></svg><span><b>Tu estilo, nuestra prioridad</b>Reservá fácil y rápido</span></p>
+    </div>
+  </div>
+  <span class="s-barber" aria-hidden="true">BARBER</span>
+  <i class="s-rayas abajo"></i>
+</section>
+<section id="galeria">
+  <div class="g-cabeza">
+    <p class="g-rotulo">Nuestro trabajo</p>
+    <h2>Galería</h2>
+    <p class="g-bajada">Cortes, estilo y actitud en <b>cada detalle</b></p>
+    <button type="button" class="g-mas" id="gMas" hidden>Ver más fotos <span>→</span></button>
+  </div>
+  <div class="g-mosaico" id="gal"></div>
+  <div class="g-flechas" id="gFlechas" hidden><button type="button" id="gAnt" aria-label="Fotos anteriores">←</button><button type="button" id="gSig" aria-label="Fotos siguientes">→</button></div>
+</section>
+<dialog id="dlgGal"><button type="button" id="gCerrar" aria-label="Cerrar">✕</button><div id="gTodas"></div></dialog>
+<section id="resenas" hidden><h2>Lo dicen los que ya vinieron.</h2><div class="gal res" id="listaRes"></div></section>
+<dialog id="dlg"></dialog>
+<section id="ubicacion"><div class="lienzo">
+  <p class="u-rotulo">Nuestra ubicación</p>
+  <i class="u-barra"></i>
+  <h2><svg viewBox="0 -45 746 173" role="img" aria-label="Dónde y cuándo"><text x="0" y="125" textLength="746" lengthAdjust="spacingAndGlyphs">DÓNDE Y CUÁNDO</text></svg></h2>
+  <p class="u-bajada">Te esperamos en nuestro local</p>
+  <ul id="horarios"></ul>
+  <div class="u-mapa">
+    <iframe id="mapa" title="Mapa de Zenfe Studio" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  </div>
+  <div class="u-contacto">
+  <div class="u-dir"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><p><small>Nuestra dirección</small><b id="dir"></b></p></div>
+  <div class="u-wa"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6zM8.5 8c0 4 3.500 7.500 7.500 7.500l1-2-2.500-1.200-1 1c-1.500-.6-2.700-1.800-3.300-3.300l1-1L10 6.500z" stroke="#fcc531" stroke-width="1.6"/></svg><p><small>Escribinos</small><a id="waNum" target="_blank" rel="noopener"></a></p></div>
+  <!-- Ícono de Instagram: Font Awesome Free (CC BY 4.0) -->
+  <div class="u-ig" id="instagram" hidden><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M224.3 141a115 115 0 1 0 -.6 230 115 115 0 1 0 .6-230zm-.6 40.4a74.6 74.6 0 1 1 .6 149.2 74.6 74.6 0 1 1 -.6-149.2zm93.4-45.1a26.8 26.8 0 1 1 53.6 0 26.8 26.8 0 1 1 -53.6 0zm129.7 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM399 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg><p><small>Seguinos</small><a id="igLink" target="_blank" rel="noopener"></a></p></div>
+  <a class="u-boton" id="como" target="_blank" rel="noopener">Ver en Google Maps <span>→</span></a>
+  </div>
+</div></section>
+<footer>
+  <p><a id="irAdmin" href="/admin" aria-label="Panel de administración">©</a> 2025 Zenfe Studio. Todos los derechos reservados.</p>
+  <!-- Ícono de WhatsApp: Font Awesome Free (CC BY 4.0) -->
+  <a id="waDev" target="_blank" rel="noopener" hidden><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z"/></svg>Escribinos</a>
+</footer>
+<a class="btn wa" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+<script type="module">
+// Los datos se editan en /admin
+const cfg = await (await fetch('/api/config')).json();
+const {whatsapp: WHATSAPP, direccion: DIRECCION, alias: ALIAS, barberos: BARBEROS, servicios: SERVICIOS, horarios: HORARIOS, resenas: RESENAS} = cfg;
+const SENA = cfg.sena / 100;
+let OCUPADOS = cfg.ocupados;
+
+const $ = id => document.getElementById(id);
+const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const wa = t => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
+const plata = n => '$' + n.toLocaleString('es-AR');
+
+// El ícono se elige según el nombre del servicio
+const ICONOS = {
+  tijera: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 8l9 13M16 8L7 21',
+  fade: 'M8 21v-4c-3-2-4-5-3-9 1-4 5-6 9-5s6 5 5 9l1 3h-2v3h-4v3M7 9h7M8 6h8M7 12h4',
+  barba: 'M6 9V7a6 6 0 0 1 12 0v2M6 9c0 8 2 12 6 12s6-4 6-12c-2 4-4 3-6 3s-4 1-6-3zM9 15q3-2 6 0',
+  combo: 'M4 4a2 2 0 1 0 .1 0M10 3a2 2 0 1 0 .1 0M5 8l5 9M9 7L3 17M12 12c1 7 2 9 5 9s4-2 4-9c-3 3-6 3-9 0zM15 16h3',
+  nino: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 12h.1M15 12h.1M9 16q3 2 6 0M9 6q3 3 6-1'
+};
+const icono = n => {
+  const t = n.toLowerCase();
+  if (/infantil|niñ/.test(t)) return ICONOS.nino;
+  if (t.includes('barba')) return /corte|\+/.test(t) ? ICONOS.combo : ICONOS.barba;
+  return /fade|degrad/.test(t) ? ICONOS.fade : ICONOS.tijera;
+};
+SERVICIOS.forEach(([n,d,p]) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icono(n)}"/></svg><span><strong></strong><small></small></span><b></b>`;
+  li.querySelector('strong').textContent = n;
+  li.querySelector('small').textContent = d;
+  li.querySelector('b').textContent = plata(p);
+  $('lista').append(li);
+});
+// Galería: hasta 12 fotos cargadas desde el panel, de a 6 por página
+const foto = (src, i) => Object.assign(new Image(), { src, alt: 'Trabajo de Zenfe Studio ' + (i + 1) });
+let fotos = [], pagina = 0;
+const pintarGaleria = () => $('gal').replaceChildren(...Array.from({ length: 6 }, (_, i) => {
+  const caja = document.createElement('div'), n = pagina * 6 + i;
+  if (fotos[n]) caja.append(foto(fotos[n], n));
+  return caja;
+}));
+pintarGaleria();
+Promise.all(Array.from({ length: 12 }, (_, i) => new Promise(listo => {
+  const img = new Image(), src = `fotos/${i + 1}.jpg`;
+  img.onload = () => listo(src);
+  img.onerror = () => listo(null);
+  img.src = src;
+}))).then(r => {
+  fotos = r.filter(Boolean);
+  $('gMas').hidden = !fotos.length;
+  $('gFlechas').hidden = fotos.length <= 6;
+  pintarGaleria();
+});
+const pasar = paso => { const total = Math.ceil(fotos.length / 6); pagina = (pagina + paso + total) % total; pintarGaleria(); };
+$('gAnt').onclick = () => pasar(-1);
+$('gSig').onclick = () => pasar(1);
+$('gMas').onclick = () => { $('gTodas').replaceChildren(...fotos.map(foto)); $('dlgGal').showModal(); };
+$('gCerrar').onclick = () => $('dlgGal').close();
+[1,2,3,4,5,6,0].forEach(d => $('horarios').insertAdjacentHTML('beforeend',
+  `<li class="${HORARIOS[d] ? '' : 'cerrado'}"><span>${DIAS[d]}</span><span>${HORARIOS[d] ? HORARIOS[d].join(' a ') : 'Cerrado'}</span></li>`));
+
+$('dir').textContent = DIRECCION.split(',').slice(0,2).join(',');
+const num = String(WHATSAPP);
+$('waNum').textContent = /^549\d{10}$/.test(num) ? `${num.slice(3,5)} ${num.slice(5,9)} ${num.slice(9)}` : '+' + num;
+$('waNum').href = wa('Hola Zenfe, quiero hacer una consulta.');
+const q = encodeURIComponent(DIRECCION);
+$('mapa').src = 'https://www.google.com/maps?q=' + q + '&z=16&output=embed';
+$('como').href = 'https://www.google.com/maps/dir/?api=1&destination=' + q;
+$('wa').href = wa('Hola Zenfe, quiero hacer una consulta.');
+
+// WhatsApp del desarrollador: se configura en .env (DEV_WHATSAPP y DEV_MENSAJE)
+if (cfg.dev?.whatsapp) {
+  $('waDev').href = 'https://wa.me/' + cfg.dev.whatsapp + '?text=' + encodeURIComponent(cfg.dev.mensaje);
+  $('waDev').hidden = false;
+}
+// El botón flotante de la barbería se oculta al llegar al pie
+// En pantallas chicas tampoco aparece sobre el inicio, porque tapaba los botones
+const aLaVista = new Set();
+const flotante = new IntersectionObserver(es => {
+  es.forEach(e => e.isIntersecting ? aLaVista.add(e.target.id || 'pie') : aLaVista.delete(e.target.id || 'pie'));
+  $('wa').hidden = aLaVista.has('pie') || (aLaVista.has('inicio') && innerWidth <= 1100);
+}, { threshold: 0.15 });
+flotante.observe($('inicio')); flotante.observe(document.querySelector('footer'));
+// Menú: oculta los enlaces a secciones ocultas y marca la sección que se está viendo
+const enlaces = [...document.querySelectorAll('header nav a')];
+const marcar = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) enlaces.forEach(a => a.classList.toggle('activo', a.hash === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+enlaces.forEach(a => { const s = document.querySelector(a.hash); if (s) { a.hidden = s.id === 'resenas' && !RESENAS.length; marcar.observe(s); } });
+if (cfg.instagram) {
+  $('igLink').href = 'https://www.instagram.com/' + cfg.instagram + '/';
+  $('igLink').textContent = '@' + cfg.instagram;
+  $('instagram').hidden = false;
+}
+$('wa2').href = wa('Hola Zenfe, quiero pedir un turno.');
+const ahora = new Date();
+const ya = ahora.getHours() * 60 + ahora.getMinutes();
+const turnoHoy = HORARIOS[ahora.getDay()];
+const min = t => +t.slice(0,2) * 60 + +t.slice(3);
+const hoyF = new Date(ahora - ahora.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+const bloqueadoYa = OCUPADOS.some(([f,h,,d]) => f === hoyF && (d === 1440 || (ya >= +h.slice(0,2) * 60 && ya < +h.slice(0,2) * 60 + d)));
+const abierto = !bloqueadoYa && turnoHoy && ya >= min(turnoHoy[0]) && ya < min(turnoHoy[1]);
+$('estado').textContent = abierto ? 'Abierto hasta las ' + turnoHoy[1] + ' hs'
+  : !bloqueadoYa && turnoHoy && ya < min(turnoHoy[0]) ? 'Abrimos hoy a las ' + turnoHoy[0] + ' hs' : 'Cerrado ahora';
+$('estado').classList.toggle('abierto', !!abierto);
+
+const dlg = $('dlg');
+const DUR = SERVICIOS.map(x => x[3]);
+let r, paso;
+function el(tag, texto, clase, click) {
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (clase) e.className = clase;
+  if (click) e.onclick = click;
+  return e;
+}
+const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+const fechaLinda = f => new Date(f + 'T12:00').toLocaleDateString('es-AR', {weekday:'short', day:'numeric', month:'short'});
+const atiende = (b, t) => {
+  const a = cfg.agenda?.[b];
+  return !a || (a.dias.includes(new Date(r.fecha + 'T12:00').getDay()) && a.servicios.includes(SERVICIOS[r.serv][0]) && min(t) >= min(a.desde) && min(t) + DUR[r.serv] <= min(a.hasta));
+};
+const libre = (b, t) => atiende(b, t) && !OCUPADOS.some(([f,h,quien,d]) => f === r.fecha && quien === b && min(t) < min(h) + d && min(h) < min(t) + DUR[r.serv]);
+const cerradoTodo = f => OCUPADOS.some(([dia,h,,d]) => dia === f && h === '00:00' && d === 1440);
+const elegir = (clase, actual, valor, poner) => {
+  const b = el('button', '', clase + (valor === actual ? ' sel' : ''), () => { poner(valor); pintar(); });
+  b.type = 'button';
+  return b;
+};
+const pideSena = f => {
+  const d = cfg.senaDias;
+  return d.semana.includes(new Date(f + 'T12:00').getDay()) || d.rangos.some(([a,b]) => f >= a && f <= b);
+};
+const resumen = () => el('p', `${fechaLinda(r.fecha)} · ${r.hora} hs · ${SERVICIOS[r.serv][0]} · ${plata(SERVICIOS[r.serv][2])}`, 'resumen');
+function campo(cuerpo, etiqueta, clave, tipo, auto) {
+  const l = el('label', etiqueta), i = el('input');
+  i.type = tipo; i.autocomplete = auto; i.required = true; i.value = r[clave];
+  i.oninput = () => r[clave] = i.value;
+  l.append(i); cuerpo.append(l);
+}
+function pintar() {
+  const cuerpo = el('div', '', 'cuerpo'), cabeza = el('div', '', 'tope');
+  const atras = el('button', paso > 1 && paso < 4 ? '←' : '×', 'atras', () => { if (paso > 1 && paso < 4) { paso--; pintar(); } else dlg.close(); });
+  atras.ariaLabel = paso > 1 && paso < 4 ? 'Volver' : 'Cerrar';
+  cabeza.append(atras, el('b', 'Reservar turno'), el('span', paso < 4 ? paso + ' / 3' : ''));
+  dlg.replaceChildren(cabeza, cuerpo);
+  const seguir = (texto, ok, click) => { const b = el('button', texto, 'btn principal', click); b.disabled = !ok; dlg.append(b); return b; };
+  if (paso === 1) {
+    cuerpo.append(el('h4', 'Elegí el servicio'));
+    SERVICIOS.forEach(([n,,p], i) => {
+      const b = elegir('serv', r.serv, i, v => { r.serv = v; r.hora = null; });
+      const izq = el('span', n); izq.append(el('small', DUR[i] + ' min'));
+      b.append(izq, el('strong', plata(p)));
+      cuerpo.append(b);
+    });
+    seguir('Ver horarios disponibles', r.serv !== null, () => { paso = 2; pintar(); });
+  } else if (paso === 2) {
+    cuerpo.append(el('h4', 'Elegí día y horario'), el('p', SERVICIOS[r.serv][0] + ' · ' + DUR[r.serv] + ' min', 'sub'));
+    const dias = el('div', '', 'dias');
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i);
+      const f = iso(d), b = elegir('dia', r.fecha, f, v => { r.fecha = v; r.hora = null; });
+      b.append(el('small', DIA[d.getDay()]), el('b', d.getDate()));
+      b.disabled = !HORARIOS[d.getDay()] || cerradoTodo(f);
+      dias.append(b);
+    }
+    cuerpo.append(dias);
+    if (r.fecha) {
+      const [a,c] = HORARIOS[new Date(r.fecha + 'T12:00').getDay()], horas = el('div', '', 'horas');
+      const quienes = r.barbero === 'Cualquiera' ? BARBEROS : [r.barbero];
+      const hoy = new Date(), minutos = hoy.getHours() * 60 + hoy.getMinutes();
+      for (let m = min(a); m + DUR[r.serv] <= min(c); m += 60) {
+        const t = hhmm(m), quien = quienes.find(b => libre(b,t));
+        const no = !quien || (r.fecha === iso(hoy) && m <= minutos);
+        const b = elegir('hora', r.hora, t, v => { r.hora = v; r.asignado = quien; });
+        b.textContent = t;
+        if (no) { b.disabled = true; b.title = 'No disponible'; b.ariaLabel = t + ', no disponible'; }
+        horas.append(b);
+      }
+      cuerpo.append(el('h4', 'Horarios'), horas, el('p', 'En rojo: no disponible.', 'sub'));
+    } else cuerpo.append(el('p', 'Elegí un día para ver los horarios.', 'sub'));
+    if (r.fecha && pideSena(r.fecha)) cuerpo.append(el('p', 'Este día se pide una seña de ' + plata(SERVICIOS[r.serv][2]*SENA) + ' para reservar.', 'aviso'));
+    if (r.error) cuerpo.append(el('p', r.error, 'error'));
+    seguir('Continuar', r.hora, () => { r.error = ''; paso = 3; pintar(); });
+  } else if (paso === 3) {
+    const error = el('p', '', 'error');
+    cuerpo.append(el('h4', 'Tus datos'), resumen());
+    if (pideSena(r.fecha)) cuerpo.append(el('p', 'Seña para este día: ' + plata(SERVICIOS[r.serv][2]*SENA), 'aviso'));
+    campo(cuerpo, 'Nombre completo', 'nombre', 'text', 'name');
+    campo(cuerpo, 'Teléfono / WhatsApp', 'tel', 'tel', 'tel');
+    cuerpo.append(error);
+    seguir('Confirmar reserva', true, async e => {
+      if (!r.nombre.trim() || r.tel.replace(/\D/g,'').length < 8) return error.textContent = 'Completá tu nombre y un teléfono válido.';
+      const boton = e.target;
+      boton.disabled = true; boton.textContent = 'Reservando…';
+      try {
+        const res = await fetch('/api/turnos', {method:'POST', body: JSON.stringify({nombre:r.nombre, tel:r.tel, servicio:SERVICIOS[r.serv][0], barbero:r.asignado, fecha:r.fecha, hora:r.hora})});
+        const x = await res.json();
+        if (!res.ok) {
+          OCUPADOS = (await (await fetch('/api/config')).json()).ocupados;
+          if (x.error.includes('ocupado')) { r.error = x.error + ' Elegí otro.'; r.hora = null; paso = 2; return pintar(); }
+          error.textContent = x.error; boton.disabled = false; boton.textContent = 'Confirmar reserva'; return;
+        }
+      } catch { error.textContent = 'Sin conexión. Probá de nuevo.'; boton.disabled = false; boton.textContent = 'Confirmar reserva'; return; }
+      paso = 4; pintar();
+    });
+  } else {
+    const [n,,p] = SERVICIOS[r.serv];
+    cuerpo.classList.add('fin');
+    cuerpo.append(el('div', '✓', 'tilde'), el('h4', '¡Turno reservado!'), resumen(),
+      el('p', pideSena(r.fecha) ? `Para confirmarlo, transferí la seña de ${plata(p*SENA)} al alias ${ALIAS} y mandanos el comprobante.` : 'Este día no hace falta seña. ¡Te esperamos!'));
+    const link = (texto, href) => { const a = el('a', texto, 'btn borde'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; cuerpo.append(a); };
+    link(pideSena(r.fecha) ? 'Enviar comprobante por WhatsApp' : 'Avisar por WhatsApp', wa(`Hola Zenfe, soy ${r.nombre}. Reservé ${n}, ${fechaLinda(r.fecha)} a las ${r.hora}.` + (pideSena(r.fecha) ? ' Envío el comprobante de la seña.' : '')));
+    const utc = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const ini = Date.parse(r.fecha + 'T' + r.hora + ':00-03:00');
+    link('Agendar en mi calendario', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Turno en Zenfe: ' + n) + '&dates=' + utc(ini) + '/' + utc(ini + DUR[r.serv] * 60000) + '&location=' + encodeURIComponent(DIRECCION));
+    seguir('Reservar otro turno', true, nueva);
+  }
+}
+document.querySelectorAll('a[href="#turnos"]').forEach(a => a.onclick = async e => {
+  e.preventDefault();
+  await nueva(); dlg.showModal();
+});
+async function nueva() {
+  const nuevaCfg = await (await fetch('/api/config')).json();
+  OCUPADOS = nuevaCfg.ocupados; cfg.senaDias = nuevaCfg.senaDias; nuevaCfg.horarios.forEach((h, i) => HORARIOS[i] = h);
+  r = {serv:null, barbero:BARBEROS[0], fecha:null, hora:null, nombre:'', tel:'', error:''};
+  paso = 1; pintar();
+}
+const DIA = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const tira = ['Corte', 'Fade', 'Barba a navaja', ...HORARIOS.map((h,i) => h && DIA[i] + ' ' + h.join(' a ')).filter(Boolean), DIRECCION].join(' • ') + ' • ';
+$('cinta').textContent = tira + tira;
+RESENAS.forEach(([t,n]) => { const c = el('blockquote', t); c.append(el('cite', n)); $('listaRes').append(c); $('resenas').hidden = false; });
+</script>
+</body>
+</html>
