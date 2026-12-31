@@ -254,7 +254,7 @@ function pintar() {
       const x = el('button', t.nombre, { className: 'turno ' + t.estado, title: `${t.hora} ${t.nombre} · ${t.servicio}`, onclick: () => ficha(t) });
       x.prepend(el('div', hs(t.hora)));
       x.append(el('small', t.servicio));
-      x.style.left = (min(t.hora) / 60 - desde) * ancho + 'px'; x.style.width = Math.ceil(t.dur / 60) * ancho - 2 + 'px';
+      x.style.left = (min(t.hora) / 60 - desde) * ancho + 'px'; x.style.width = t.dur / 60 * ancho - 2 + 'px';
       p.append(x);
     });
     return l;
@@ -730,7 +730,8 @@ function ficha(t) {
   const rotulo = (texto, control) => { const l = el('label', texto); l.append(control); return l; };
   const nombre = campo('text', t.nombre), tel = campo('tel', t.tel), servicio = campo('', t.servicio, c.servicios.map(s => s[0]));
   const barbero = campo('', t.barbero, c.barberos), fecha = selFecha(t.fecha || $('dia').value), hora = el('select');
-  const horas = [...HORAS.slice(2, 17)];
+  // Cada 20 minutos de 08:00 a 21:40, para cubrir los turnos de 40
+  const horas = Array.from({ length: 42 }, (_, i) => String(8 + Math.floor(i / 3)).padStart(2, '0') + ':' + String(i % 3 * 20).padStart(2, '0'));
   if (t.hora && !horas.includes(t.hora)) horas.push(t.hora);
   hora.append(...horas.sort().map(h => new Option(hs(h), h)));
   hora.value = t.hora || '10:00';
