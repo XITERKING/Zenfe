@@ -7,6 +7,12 @@
 <meta name="description" content="Zenfe Barbería: cortes, barba y afeitado. Mirá precios y horarios y reservá tu turno por WhatsApp.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,500;0,700;1,800;1,900&family=Bebas+Neue&family=Oswald:wght@500;600&family=Inter:wght@400;600;700;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+.pago{display:flex;flex-direction:column;gap:10px;text-align:center;border:3px solid var(--oro);border-radius:12px;padding:18px;margin:16px 0;background:#000}
+.pago strong{color:var(--oro);font-size:1.2rem;letter-spacing:.04em}
+.pago b{font-size:clamp(1.6rem,8vw,2.4rem);color:#000;background:var(--oro);border-radius:8px;padding:10px;overflow-wrap:anywhere;user-select:all}
+.pago .copiar{font:inherit;font-weight:700;padding:12px;border-radius:8px;border:2px solid var(--oro);background:transparent;color:#fff;cursor:pointer}
+</style>
 </head>
 <body>
 <header><a class="marca" href="#inicio"><img src="fotos/logo.png" alt="Zenfe Studio" onerror="this.replaceWith(this.alt)"></a><nav><a href="#inicio">Inicio</a><a href="#barberia">Nosotros</a><a href="#servicios">Servicios</a><a href="#galeria">Galería</a><a href="#resenas">Reseñas</a><a href="#ubicacion">Contacto</a></nav><a class="btn chico" href="#turnos">Reservar turno</a></header>
@@ -286,8 +292,18 @@ function pintar() {
   } else {
     const [n,,p] = SERVICIOS[r.serv];
     cuerpo.classList.add('fin');
-    cuerpo.append(el('div', '✓', 'tilde'), el('h4', '¡Turno reservado!'), resumen(),
-      el('p', pideSena(r.fecha) ? `Para confirmarlo, transferí la seña de ${plata(p*SENA)} al alias ${ALIAS} y mandanos el comprobante.` : 'Este día no hace falta seña. ¡Te esperamos!'));
+    cuerpo.append(el('div', '✓', 'tilde'), el('h4', '¡Turno reservado!'));
+    if (pideSena(r.fecha)) {
+      // Caja destacada con el alias, arriba del resumen para que no se pase por alto
+      const caja = el('div', '', 'pago'), copiar = el('button', 'Copiar alias', 'copiar');
+      copiar.type = 'button';
+      copiar.onclick = async () => {
+        try { await navigator.clipboard.writeText(ALIAS); copiar.textContent = '✓ Alias copiado'; }
+        catch { copiar.textContent = 'Mantené apretado el alias para copiarlo'; }
+      };
+      caja.append(el('strong', '⚠ FALTA PAGAR LA SEÑA'), el('span', 'Transferí ' + plata(p*SENA) + ' a este alias:'), el('b', ALIAS), copiar, el('span', 'Después mandanos el comprobante por WhatsApp para confirmar tu turno.'));
+      cuerpo.append(caja, resumen());
+    } else cuerpo.append(resumen(), el('p', 'Este día no hace falta seña. ¡Te esperamos!'));
     const link = (texto, href) => { const a = el('a', texto, 'btn borde'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; cuerpo.append(a); };
     link(pideSena(r.fecha) ? 'Enviar comprobante por WhatsApp' : 'Avisar por WhatsApp', wa(`Hola Zenfe, soy ${r.nombre}. Reservé ${n}, ${fechaLinda(r.fecha)} a las ${r.hora}.` + (pideSena(r.fecha) ? ' Envío el comprobante de la seña.' : '')));
     const utc = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
