@@ -201,11 +201,18 @@ function el(tag, texto, clase, click) {
 const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
 const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
 const fechaLinda = f => new Date(f + 'T12:00').toLocaleDateString('es-AR', {weekday:'short', day:'numeric', month:'short'});
+// Todos los turnos duran 40 minutos, desde que se abre hasta el cierre
+const TURNO = 40;
+const grilla = (abre, cierra) => {
+  const lista = [];
+  for (let m = min(abre); m + TURNO <= min(cierra); m += TURNO) lista.push(m);
+  return lista;
+};
 const atiende = (b, t) => {
   const a = cfg.agenda?.[b];
-  return !a || (a.dias.includes(new Date(r.fecha + 'T12:00').getDay()) && a.servicios.includes(SERVICIOS[r.serv][0]) && min(t) >= min(a.desde) && min(t) + DUR[r.serv] <= min(a.hasta));
+  return !a || (a.dias.includes(new Date(r.fecha + 'T12:00').getDay()) && a.servicios.includes(SERVICIOS[r.serv][0]) && min(t) >= min(a.desde) && min(t) + TURNO <= min(a.hasta));
 };
-const libre = (b, t) => atiende(b, t) && !OCUPADOS.some(([f,h,quien,d]) => f === r.fecha && quien === b && min(t) < min(h) + d && min(h) < min(t) + DUR[r.serv]);
+const libre = (b, t) => atiende(b, t) && !OCUPADOS.some(([f,h,quien,d]) => f === r.fecha && quien === b && min(t) < min(h) + d && min(h) < min(t) + TURNO);
 const cerradoTodo = f => OCUPADOS.some(([dia,h,,d]) => dia === f && h === '00:00' && d === 1440);
 const elegir = (clase, actual, valor, poner) => {
   const b = el('button', '', clase + (valor === actual ? ' sel' : ''), () => { poner(valor); pintar(); });
@@ -234,13 +241,13 @@ function pintar() {
     cuerpo.append(el('h4', 'Elegí el servicio'));
     SERVICIOS.forEach(([n,,p], i) => {
       const b = elegir('serv', r.serv, i, v => { r.serv = v; r.hora = null; });
-      const izq = el('span', n); izq.append(el('small', DUR[i] + ' min'));
+      const izq = el('span', n); izq.append(el('small', TURNO + ' min'));
       b.append(izq, el('strong', plata(p)));
       cuerpo.append(b);
     });
     seguir('Ver horarios disponibles', r.serv !== null, () => { paso = 2; pintar(); });
   } else if (paso === 2) {
-    cuerpo.append(el('h4', 'Elegí día y horario'), el('p', SERVICIOS[r.serv][0] + ' · ' + DUR[r.serv] + ' min', 'sub'));
+    cuerpo.append(el('h4', 'Elegí día y horario'), el('p', SERVICIOS[r.serv][0], 'sub'));
     const dias = el('div', '', 'dias');
     for (let i = 0; i < 14; i++) {
       const d = new Date(); d.setDate(d.getDate() + i);
@@ -254,7 +261,7 @@ function pintar() {
       const [a,c] = HORARIOS[new Date(r.fecha + 'T12:00').getDay()], horas = el('div', '', 'horas');
       const quienes = r.barbero === 'Cualquiera' ? BARBEROS : [r.barbero];
       const hoy = new Date(), minutos = hoy.getHours() * 60 + hoy.getMinutes();
-      for (let m = min(a); m + DUR[r.serv] <= min(c); m += 60) {
+      for (const m of grilla(a, c)) {
         const t = hhmm(m), quien = quienes.find(b => libre(b,t));
         const no = !quien || (r.fecha === iso(hoy) && m <= minutos);
         const b = elegir('hora', r.hora, t, v => { r.hora = v; r.asignado = quien; });
@@ -308,7 +315,7 @@ function pintar() {
     link(pideSena(r.fecha) ? 'Enviar comprobante por WhatsApp' : 'Avisar por WhatsApp', wa(`Hola Zenfe, soy ${r.nombre}. Reservé ${n}, ${fechaLinda(r.fecha)} a las ${r.hora}.` + (pideSena(r.fecha) ? ' Envío el comprobante de la seña.' : '')));
     const utc = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
     const ini = Date.parse(r.fecha + 'T' + r.hora + ':00-03:00');
-    link('Agendar en mi calendario', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Turno en Zenfe: ' + n) + '&dates=' + utc(ini) + '/' + utc(ini + DUR[r.serv] * 60000) + '&location=' + encodeURIComponent(DIRECCION));
+    link('Agendar en mi calendario', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Turno en Zenfe: ' + n) + '&dates=' + utc(ini) + '/' + utc(ini + TURNO * 60000) + '&location=' + encodeURIComponent(DIRECCION));
     seguir('Reservar otro turno', true, nueva);
   }
 }
