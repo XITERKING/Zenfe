@@ -188,11 +188,27 @@ function crear(b, admin) {
   return json(404, {});
 }
 
+// Evento para el calendario del teléfono, con aviso una hora antes
+function calendario(params) {
+  const f = params.get('f') || '', h = params.get('h') || '';
+  const s = (params.get('s') || 'Turno').replace(/[\r\n\\;,]+/g, ' ').slice(0, 60);
+  const inicio = Date.parse(f + 'T' + h + ':00-03:00');
+  if (!inicio) return json(400, { error: 'Fecha inválida.' });
+  const utc = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const lineas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zenfe//Turnos//ES', 'BEGIN:VEVENT',
+    'UID:' + inicio + '-zenfe@xiterking.shop', 'DTSTAMP:' + utc(Date.now()), 'DTSTART:' + utc(inicio), 'DTEND:' + utc(inicio + 40 * 60000),
+    'SUMMARY:Turno en Zenfe: ' + s,
+    'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Tu turno en Zenfe es en 1 hora', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'];
+  return new Response(lineas.join('\r\n') + '\r\n', { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="turno-zenfe.ics"' } });
+}
+
 export default {
   async fetch(req, env) {
     const { pathname: url } = new URL(req.url);
     if (url === '/admin') return env.ASSETS.fetch(new Request(new URL('/admin', req.url), req));
     if (!url.startsWith('/api/') && !url.startsWith('/fotos/')) return env.ASSETS.fetch(req);
+    if (url === '/api/calendario') return calendario(new URL(req.url).searchParams);
     if ((env.ADMIN_PASSWORD || '').length < 8) return json(500, { error: 'Falta configurar ADMIN_PASSWORD (8 caracteres o más).' });
     await preparar(env);
     if (url.startsWith('/fotos/')) {
