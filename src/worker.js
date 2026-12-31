@@ -74,6 +74,15 @@ const enGrilla = (hora, abre) => min(hora) >= min(abre) && (min(hora) - min(abre
 function crear(b, admin) {
   const c = db.config, s = c.servicios.find(x => x[0] === b.servicio);
   const nombre = String(b.nombre || '').replace(/[\r\n]+/g, ' ').trim().slice(0,60), tel = String(b.tel || '').trim().slice(0,30);
+  // Servicios con "horario a coordinar": la web manda un pedido sin hora y el horario se pone desde el panel
+  if (!admin && s?.[4]) {
+    const f = String(b.fecha || ''), dia = new Date(f + 'T12:00').getDay();
+    if (!nombre || tel.replace(/\D/g,'').length < 8 || !esFecha(f) || f < ahoraAR().slice(0,10) || !c.horarios[dia] || bloqueado(f, 0, 1440) && c.bloqueos.some(x => !x.de && f >= x.desde && f <= x.hasta) || !['Mañana','Tarde'].includes(b.pref)) return 'Datos incompletos.';
+    db.pedidos ||= [];
+    if (db.pedidos.filter(p => !p.hora).length >= 100) return 'No podemos tomar más pedidos. Escribinos por WhatsApp.';
+    db.pedidos.push({ id: crypto.randomUUID(), nombre, tel, servicio: s[0], fecha: f, pref: b.pref, nota: String(b.nota || '').trim().slice(0,300), creado: new Date().toISOString() });
+    guardar(); return;
+  }
   if (!s || !c.barberos.includes(b.barbero) || !/^\d{4}-\d\d-\d\d$/.test(b.fecha) || !/^([01]\d|2[0-3]):(00|20|40)$/.test(b.hora) || !nombre) return 'Datos incompletos.';
   const dur = TURNO;
   if (!admin) {
@@ -89,7 +98,7 @@ function crear(b, admin) {
   guardar();
 }
 
-      if (url === '/api/config') return json(200, { ...db.config, bloqueos: undefined, dev: { whatsapp: (env.DEV_WHATSAPP || '').replace(/\D/g, ''), mensaje: env.DEV_MENSAJE || '' }, ocupados: db.turnos.filter(t => t.estado !== 'cancelado').map(t => [t.fecha, t.hora, t.barbero, t.dur]).concat(bloqueosWeb()) });
+      if (url === '/api/config') return json(200, { ...db.config, bloqueos: undefined, dev: { whatsapp: (env.DEV_WHATSAPP || '').replace(/\D/g, ''), mensaje: env.DEV_MENSAJE || '' }, pedidos: undefined, ocupados: db.turnos.filter(t => t.estado !== 'cancelado').map(t => [t.fecha, t.hora, t.barbero, t.dur]).concat(bloqueosWeb()) });
       if (url === '/api/turnos' && req.method === 'POST') {
         const error = crear(b);
         return error ? json(409, { error }) : json(200, {});
@@ -98,6 +107,18 @@ function crear(b, admin) {
         if (url === '/api/admin/datos') return json(200, db);
         if (req.method !== 'POST') return json(405, {});
         if (url === '/api/admin/turno') { const error = crear(b, true); return json(error ? 409 : 200, { error }); }
+        if (url === '/api/admin/pedido') {
+          const p = (db.pedidos || []).find(x => x.id === b.id);
+          if (!p) return json(404, { error: 'Pedido no encontrado.' });
+          if (b.borrar) db.pedidos = db.pedidos.filter(x => x !== p);
+          else {
+            if (p.hora) return json(409, { error: 'Ese pedido ya tiene horario.' });
+            const error = crear({ ...p, barbero: db.config.barberos[0], fecha: b.fecha, hora: b.hora }, true);
+            if (error) return json(409, { error });
+            Object.assign(p, { fecha: b.fecha, hora: b.hora, sena: db.turnos.at(-1).sena });
+          }
+          guardar(); return json(200, {});
+        }
         if (url === '/api/admin/mover') {
           const t = db.turnos.find(x => x.id === b.id);
           if (!t || !db.config.barberos.includes(b.barbero) || !/^\d{4}-\d\d-\d\d$/.test(b.fecha) || !/^([01]\d|2[0-3]):(00|20|40)$/.test(b.hora)) return json(400, { error: 'Datos incompletos.' });
