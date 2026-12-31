@@ -223,7 +223,8 @@ const pideSena = f => {
   const d = cfg.senaDias;
   return d.semana.includes(new Date(f + 'T12:00').getDay()) || d.rangos.some(([a,b]) => f >= a && f <= b);
 };
-const resumen = () => el('p', `${fechaLinda(r.fecha)} · ${r.hora} hs · ${SERVICIOS[r.serv][0]} · ${plata(SERVICIOS[r.serv][2])}`, 'resumen');
+const coord = () => r.serv !== null && !!SERVICIOS[r.serv][4];
+const resumen = () => el('p', `${fechaLinda(r.fecha)} · ${coord() ? 'por la ' + r.pref.toLowerCase() + ', horario a coordinar' : r.hora + ' hs'} · ${SERVICIOS[r.serv][0]} · ${plata(SERVICIOS[r.serv][2])}`, 'resumen');
 function campo(cuerpo, etiqueta, clave, tipo, auto) {
   const l = el('label', etiqueta), i = el('input');
   i.type = tipo; i.autocomplete = auto; i.required = true; i.value = r[clave];
@@ -241,13 +242,13 @@ function pintar() {
     cuerpo.append(el('h4', 'Elegí el servicio'));
     SERVICIOS.forEach(([n,,p], i) => {
       const b = elegir('serv', r.serv, i, v => { r.serv = v; r.hora = null; });
-      const izq = el('span', n); izq.append(el('small', TURNO + ' min'));
+      const izq = el('span', n); izq.append(el('small', SERVICIOS[i][4] ? 'Horario a coordinar' : TURNO + ' min'));
       b.append(izq, el('strong', plata(p)));
       cuerpo.append(b);
     });
-    seguir('Ver horarios disponibles', r.serv !== null, () => { paso = 2; pintar(); });
+    seguir(coord() ? 'Continuar' : 'Ver horarios disponibles', r.serv !== null, () => { paso = 2; pintar(); });
   } else if (paso === 2) {
-    cuerpo.append(el('h4', 'Elegí día y horario'), el('p', SERVICIOS[r.serv][0], 'sub'));
+    cuerpo.append(el('h4', coord() ? 'Elegí el día' : 'Elegí día y horario'), el('p', SERVICIOS[r.serv][0], 'sub'));
     const dias = el('div', '', 'dias');
     for (let i = 0; i < 14; i++) {
       const d = new Date(); d.setDate(d.getDate() + i);
@@ -257,7 +258,16 @@ function pintar() {
       dias.append(b);
     }
     cuerpo.append(dias);
-    if (r.fecha) {
+    if (coord()) {
+      const turno = el('div', '', 'horas');
+      for (const v of ['Mañana', 'Tarde']) turno.append(elegir('hora', r.pref, v, x => { r.pref = x; }), );
+      [...turno.children].forEach((b, i) => b.textContent = ['Mañana', 'Tarde'][i]);
+      const l = el('label', '¿Qué querés hacerte? (color, diseño)'), nota = el('textarea');
+      nota.rows = 3; nota.maxLength = 300; nota.value = r.nota; nota.oninput = () => r.nota = nota.value;
+      nota.style.cssText = 'width:100%;font:inherit;padding:10px;background:#000;color:#fff;border:1px solid var(--line);margin-top:6px';
+      l.append(nota);
+      cuerpo.append(el('h4', '¿Mañana o tarde?'), turno, el('p', 'El horario exacto te lo confirmamos por WhatsApp.', 'sub'), l);
+    } else if (r.fecha) {
       const [a,c] = HORARIOS[new Date(r.fecha + 'T12:00').getDay()], horas = el('div', '', 'horas');
       const quienes = r.barbero === 'Cualquiera' ? BARBEROS : [r.barbero];
       const hoy = new Date(), minutos = hoy.getHours() * 60 + hoy.getMinutes();
@@ -273,20 +283,20 @@ function pintar() {
     } else cuerpo.append(el('p', 'Elegí un día para ver los horarios.', 'sub'));
     if (r.fecha && pideSena(r.fecha)) cuerpo.append(el('p', 'Este día se pide una seña de ' + plata(SERVICIOS[r.serv][2]*SENA) + ' para reservar.', 'aviso'));
     if (r.error) cuerpo.append(el('p', r.error, 'error'));
-    seguir('Continuar', r.hora, () => { r.error = ''; paso = 3; pintar(); });
+    seguir('Continuar', coord() ? r.fecha && r.pref : r.hora, () => { r.error = ''; paso = 3; pintar(); });
   } else if (paso === 3) {
     const error = el('p', '', 'error');
     cuerpo.append(el('h4', 'Tus datos'), resumen());
-    if (pideSena(r.fecha)) cuerpo.append(el('p', 'Seña para este día: ' + plata(SERVICIOS[r.serv][2]*SENA), 'aviso'));
+    if (!coord() && pideSena(r.fecha)) cuerpo.append(el('p', 'Seña para este día: ' + plata(SERVICIOS[r.serv][2]*SENA), 'aviso'));
     campo(cuerpo, 'Nombre completo', 'nombre', 'text', 'name');
     campo(cuerpo, 'Teléfono / WhatsApp', 'tel', 'tel', 'tel');
     cuerpo.append(error);
-    seguir('Confirmar reserva', true, async e => {
+    seguir(coord() ? 'Enviar pedido' : 'Confirmar reserva', true, async e => {
       if (!r.nombre.trim() || r.tel.replace(/\D/g,'').length < 8) return error.textContent = 'Completá tu nombre y un teléfono válido.';
       const boton = e.target;
       boton.disabled = true; boton.textContent = 'Reservando…';
       try {
-        const res = await fetch('/api/turnos', {method:'POST', body: JSON.stringify({nombre:r.nombre, tel:r.tel, servicio:SERVICIOS[r.serv][0], barbero:r.asignado, fecha:r.fecha, hora:r.hora})});
+        const res = await fetch('/api/turnos', {method:'POST', body: JSON.stringify({nombre:r.nombre, tel:r.tel, servicio:SERVICIOS[r.serv][0], barbero:r.asignado, fecha:r.fecha, hora:r.hora, pref:r.pref, nota:r.nota})});
         const x = await res.json();
         if (!res.ok) {
           OCUPADOS = (await (await fetch('/api/config')).json()).ocupados;
@@ -299,6 +309,13 @@ function pintar() {
   } else {
     const [n,,p] = SERVICIOS[r.serv];
     cuerpo.classList.add('fin');
+    if (coord()) {
+      cuerpo.append(el('div', '✓', 'tilde'), el('h4', '¡Pedido enviado!'), resumen(), el('p', 'Todavía no tenés horario. Te lo confirmamos por WhatsApp.'));
+      const a = el('a', 'Mandar foto de referencia por WhatsApp', 'btn borde');
+      a.href = wa(`Hola Zenfe, soy ${r.nombre}. Pedí ${n} para el ${fechaLinda(r.fecha)} por la ${r.pref.toLowerCase()}.`); a.target = '_blank'; a.rel = 'noopener';
+      cuerpo.append(a);
+      return seguir('Reservar otro turno', true, nueva);
+    }
     cuerpo.append(el('div', '✓', 'tilde'), el('h4', '¡Turno reservado!'));
     if (pideSena(r.fecha)) {
       // Caja destacada con el alias, arriba del resumen para que no se pase por alto
@@ -326,7 +343,7 @@ document.querySelectorAll('a[href="#turnos"]').forEach(a => a.onclick = async e 
 async function nueva() {
   const nuevaCfg = await (await fetch('/api/config')).json();
   OCUPADOS = nuevaCfg.ocupados; cfg.senaDias = nuevaCfg.senaDias; nuevaCfg.horarios.forEach((h, i) => HORARIOS[i] = h);
-  r = {serv:null, barbero:BARBEROS[0], fecha:null, hora:null, nombre:'', tel:'', error:''};
+  r = {serv:null, barbero:BARBEROS[0], fecha:null, hora:null, pref:null, nota:'', nombre:'', tel:'', error:''};
   paso = 1; pintar();
 }
 const DIA = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
