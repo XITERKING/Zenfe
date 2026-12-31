@@ -332,7 +332,10 @@ function pintar() {
     link(pideSena(r.fecha) ? 'Enviar comprobante por WhatsApp' : 'Avisar por WhatsApp', wa(`Hola Zenfe, soy ${r.nombre}. Reservé ${n}, ${fechaLinda(r.fecha)} a las ${r.hora}.` + (pideSena(r.fecha) ? ' Envío el comprobante de la seña.' : '')));
     const utc = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
     const ini = Date.parse(r.fecha + 'T' + r.hora + ':00-03:00');
-    link('Agendar en mi calendario', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Turno en Zenfe: ' + n) + '&dates=' + utc(ini) + '/' + utc(ini + TURNO * 60000) + '&location=' + encodeURIComponent(DIRECCION));
+    const ics = el('a', 'Calendario del iPhone (avisa 1 hora antes)', 'btn borde');
+    ics.href = '/api/calendario?' + new URLSearchParams({f: r.fecha, h: r.hora, s: n});
+    cuerpo.append(ics);
+    link('Google Calendar', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Turno en Zenfe: ' + n) + '&dates=' + utc(ini) + '/' + utc(ini + TURNO * 60000) + '&location=' + encodeURIComponent(DIRECCION));
     seguir('Reservar otro turno', true, nueva);
   }
 }
