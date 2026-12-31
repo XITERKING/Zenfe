@@ -67,19 +67,24 @@ delete db.vip;
 db.turnos.forEach(t => delete t.cortesia);
 const claveCliente = t => String(t.tel || '').replace(/\D/g, '') || String(t.nombre || '').trim().toLowerCase();
 const min = h => +h.slice(0,2) * 60 + +h.slice(3);
+// Todos los turnos duran 40 minutos, desde que se abre hasta el cierre
+const TURNO = 40;
+const enGrilla = (hora, abre) => min(hora) >= min(abre) && (min(hora) - min(abre)) % TURNO === 0;
+
 function crear(b, admin) {
   const c = db.config, s = c.servicios.find(x => x[0] === b.servicio);
   const nombre = String(b.nombre || '').replace(/[\r\n]+/g, ' ').trim().slice(0,60), tel = String(b.tel || '').trim().slice(0,30);
-  if (!s || !c.barberos.includes(b.barbero) || !/^\d{4}-\d\d-\d\d$/.test(b.fecha) || !/^([01]\d|2[0-3]):00$/.test(b.hora) || !nombre) return 'Datos incompletos.';
+  if (!s || !c.barberos.includes(b.barbero) || !/^\d{4}-\d\d-\d\d$/.test(b.fecha) || !/^([01]\d|2[0-3]):(00|20|40)$/.test(b.hora) || !nombre) return 'Datos incompletos.';
+  const dur = TURNO;
   if (!admin) {
     const ahora = ahoraAR();
-    if (bloqueado(b.fecha, min(b.hora), s[3])) return 'Ese horario no está disponible.';
+    if (bloqueado(b.fecha, min(b.hora), dur)) return 'Ese horario no está disponible.';
     const dia = new Date(b.fecha + 'T12:00').getDay(), h = c.horarios[dia], a = c.agenda?.[b.barbero];
-    if (a && (!a.dias.includes(dia) || !a.servicios.includes(s[0]) || min(b.hora) < min(a.desde) || min(b.hora) + s[3] > min(a.hasta))) return 'Ese barbero no atiende en ese horario.';
-    if (tel.replace(/\D/g,'').length < 8 || `${b.fecha} ${b.hora}` <= ahora || !h || min(b.hora) < min(h[0]) || min(b.hora) + s[3] > min(h[1])) return 'Ese horario no está disponible.';
+    if (a && (!a.dias.includes(dia) || !a.servicios.includes(s[0]) || min(b.hora) < min(a.desde) || min(b.hora) + dur > min(a.hasta))) return 'Ese barbero no atiende en ese horario.';
+    if (tel.replace(/\D/g,'').length < 8 || `${b.fecha} ${b.hora}` <= ahora || !h || min(b.hora) < min(h[0]) || min(b.hora) + dur > min(h[1]) || !enGrilla(b.hora, h[0])) return 'Ese horario no está disponible.';
   }
-  if (db.turnos.some(t => t.estado !== 'cancelado' && t.fecha === b.fecha && t.barbero === b.barbero && min(b.hora) < min(t.hora) + t.dur && min(t.hora) < min(b.hora) + s[3])) return 'Ese horario ya está ocupado.';
-  db.turnos.push({ id: crypto.randomUUID(), nombre, tel, servicio: s[0], precio: s[2], dur: s[3], barbero: b.barbero, fecha: b.fecha, hora: b.hora, estado: admin ? 'confirmado' : 'pendiente', sena: pideSena(b.fecha) ? Math.round(s[2] * db.config.sena / 100) : 0, creado: new Date().toISOString() });
+  if (db.turnos.some(t => t.estado !== 'cancelado' && t.fecha === b.fecha && t.barbero === b.barbero && min(b.hora) < min(t.hora) + t.dur && min(t.hora) < min(b.hora) + dur)) return 'Ese horario ya está ocupado.';
+  db.turnos.push({ id: crypto.randomUUID(), nombre, tel, servicio: s[0], precio: s[2], dur, barbero: b.barbero, fecha: b.fecha, hora: b.hora, estado: admin ? 'confirmado' : 'pendiente', sena: pideSena(b.fecha) ? Math.round(s[2] * db.config.sena / 100) : 0, creado: new Date().toISOString() });
   anotar('nuevo', db.turnos.at(-1), { web: !admin });
   guardar();
 }
@@ -95,9 +100,10 @@ function crear(b, admin) {
         if (url === '/api/admin/turno') { const error = crear(b, true); return json(error ? 409 : 200, { error }); }
         if (url === '/api/admin/mover') {
           const t = db.turnos.find(x => x.id === b.id);
-          if (!t || !db.config.barberos.includes(b.barbero) || !/^\d{4}-\d\d-\d\d$/.test(b.fecha) || !/^([01]\d|2[0-3]):00$/.test(b.hora)) return json(400, { error: 'Datos incompletos.' });
-          if (db.turnos.some(o => o !== t && o.estado !== 'cancelado' && o.fecha === b.fecha && o.barbero === b.barbero && min(b.hora) < min(o.hora) + o.dur && min(o.hora) < min(b.hora) + t.dur)) return json(409, { error: 'Ese horario ya está ocupado.' });
-          Object.assign(t, { barbero: b.barbero, fecha: b.fecha, hora: b.hora }); anotar('movido', t); guardar(); return json(200, {});
+          if (!t || !db.config.barberos.includes(b.barbero) || !/^\d{4}-\d\d-\d\d$/.test(b.fecha) || !/^([01]\d|2[0-3]):(00|20|40)$/.test(b.hora)) return json(400, { error: 'Datos incompletos.' });
+          const dur = TURNO;
+          if (db.turnos.some(o => o !== t && o.estado !== 'cancelado' && o.fecha === b.fecha && o.barbero === b.barbero && min(b.hora) < min(o.hora) + o.dur && min(o.hora) < min(b.hora) + dur)) return json(409, { error: 'Ese horario ya está ocupado.' });
+          Object.assign(t, { barbero: b.barbero, fecha: b.fecha, hora: b.hora, dur }); anotar('movido', t); guardar(); return json(200, {});
         }
         if (url === '/api/admin/estado') {
           const t = db.turnos.find(x => x.id === b.id);
